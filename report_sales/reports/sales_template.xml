@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_saleorder_f_sls_01">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <t t-set="ppn_manual" t-value="doc.amount_untaxed * 0.12"/>
+                    <t t-set="adjusted_total" t-value="doc.amount_untaxed + ppn_manual + doc.biaya_lain - doc.diskon_global"/>
+                    <div class="page">
+                        <!-- Header kanan -->
+                        <div style="width:100%; text-align:right;">
+                            <strong>F-SLS-01-02</strong><br/>
+                            <strong>Rev. 00</strong><br/><br/>
+                            <h2 style="margin:0;">PESANAN PENJUALAN</h2>
+                        </div>
+                        <br/>
+
+                        <!-- Tabel informasi utama (2 kolom) -->
+                        <table style="width:100%; margin-top:10px;">
+                            <tr>
+                                <td style="width:50%; vertical-align:top;">
+                                    <table style="width:100%;">
+                                        <tr><td style="width:180px;">Tanggal</td><td>:</td><td><span t-field="doc.date_order" t-options="{'widget':'date'}"/></td></tr>
+                                        <tr><td>Syarat Pembayaran</td><td>:</td><td><span t-field="doc.payment_term_id"/></td></tr>
+                                        <tr><td>Ekspedisi</td><td>:</td><td><span t-field="doc.ekspedisi_id"/></td></tr>
+                                        <tr><td>PO No</td><td>:</td><td><span t-esc="doc.name.replace('S','P',1)"/></td></tr>
+                                    </table>
+                                </td>
+                                <td style="width:50%; vertical-align:top;">
+                                    <table style="width:100%;">
+                                        <tr><td style="width:180px;">Nomor</td><td>:</td><td><span t-field="doc.name"/></td></tr>
+                                        <tr><td>FOB</td><td>:</td><td><span t-if="doc.incoterm" t-field="doc.incoterm.code"/></td></tr>
+                                        <tr><td>Tanggal Pengiriman</td><td>:</td><td><span t-field="doc.commitment_date" t-options="{'widget':'date'}"/></td></tr>
+                                        <tr><td>Penjual</td><td>:</td><td><span t-field="doc.user_id"/></td></tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                        <br/><br/>
+
+                        <!-- Tabel item produk -->
+                        <table style="width:100%; border-collapse:collapse;" border="1">
+                            <thead style="background-color:#f2f2f2;">
+                                <tr>
+                                    <th>Kode Barang</th>
+                                    <th>Nama Barang</th>
+                                    <th>Kts.</th>
+                                    <th>@Harga</th>
+                                    <th>Diskon</th>
+                                    <th>Total Harga</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.order_line" t-as="line">
+                                    <t t-if="not line.display_type">
+                                        <tr>
+                                            <td><span t-field="line.product_id.default_code"/></td>
+                                            <td><span t-field="line.name"/></td>
+                                            <td style="text-align:center;"><span t-field="line.product_uom_qty"/></td>
+                                            <td style="text-align:right;"><span t-field="line.price_unit" t-options="{'widget':'monetary','display_currency':doc.currency_id}"/></td>
+                                            <td style="text-align:center;"><span t-esc="int(line.discount)"/>%</td>
+                                            <td style="text-align:right;"><span t-field="line.price_subtotal" t-options="{'widget':'monetary','display_currency':doc.currency_id}"/></td>
+                                        </tr>
+                                    </t>
+                                </t>
+                            </tbody>
+                        </table>
+                        <br/>
+
+                        <!-- Tabel ringkasan total -->
+                        <table style="width:40%; margin-left:auto; border-collapse:collapse;" border="1">
+                            <tr><td>Sub Total</td><td>:</td><td style="text-align:right;"><span t-field="doc.amount_untaxed" t-options="{'widget':'monetary','display_currency':doc.currency_id}"/></td></tr>
+                            <tr><td>Diskon Global</td><td>:</td><td style="text-align:right;"><span t-field="doc.diskon_global" t-options="{'widget':'monetary','display_currency':doc.currency_id}"/></td></tr>
+                            <tr><td>PPN (12%)</td><td>:</td><td style="text-align:right;"><span t-esc="ppn_manual" t-options="{'widget':'monetary','display_currency':doc.currency_id}"/></td></tr>
+                            <tr><td>Biaya Lain-lain</td><td>:</td><td style="text-align:right;"><span t-field="doc.biaya_lain" t-options="{'widget':'monetary','display_currency':doc.currency_id}"/></td></tr>
+                            <tr><td><strong>Total</strong></td><td><strong>:</strong></td><td style="text-align:right;"><strong><span t-esc="adjusted_total" t-options="{'widget':'monetary','display_currency':doc.currency_id}"/></strong></td></tr>
+                        </table>
+                    </div>
+
+                    <!-- Terbilang -->
+                    <div style="margin-top:15px;">
+                        <strong>Terbilang :</strong>
+                        <div style="border:1px solid #000; padding:8px; min-height:30px;">
+                            <em><t t-esc="doc.with_context(lang='id_ID').currency_id.amount_to_text(adjusted_total)"/></em>
+                        </div>
+                    </div>
+                    <br/>
+
+                    <!-- Keterangan -->
+                    <div>
+                        <strong>Keterangan :</strong>
+                        <div style="border:1px solid #000; padding:8px; min-height:40px;">
+                            <span t-field="doc.keterangan"/>
+                        </div>
+                    </div>
+                    <br/><br/><br/>
+
+                    <!-- Tanda tangan -->
+                    <div style="width:50%; text-align:center;">
+                        <strong>Disetujui</strong>
+                        <br/><br/>
+                        <div style="height:100px;">
+                            <t t-if="doc.user_id and doc.user_id.signature_image">
+                                <img t-att-src="image_data_uri(doc.user_id.signature_image)" style="max-height:80px; max-width:200px;"/>
+                            </t>
+                        </div>
+                        <br/>
+                        <strong>Shidqi Mukhtar</strong>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
